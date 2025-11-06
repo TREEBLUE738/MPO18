@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCIC Order App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background-color: white;
+            padding: 24px;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        
+        .header-section {
+            background-color: white;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+            border-bottom: 4px solid #1e3a8a;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1e3a8a;
+        }
+        
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        
+        .date-range {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1e3a8a;
+        }
+        
+        .generated {
+            font-size: 10px;
+            color: #1e3a8a;
+            text-align: right;
+            padding: 8px 0;
+        }
+        
+        .legend {
+            background-color: #f5f5f5;
+            padding: 12px;
+            margin: 16px 0;
+        }
+        
+        .legend h3 {
+            font-size: 12px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 8px;
+        }
+        
+        .legend-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            font-size: 12px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .legend-box {
+            width: 20px;
+            height: 14px;
+            display: inline-block;
+        }
+        
+        .priority-box { background-color: #ec4a5f; border-radius: 3px; }
+        .new-box { background-color: #2563eb; border-radius: 3px; }
+        .cancelled-box { background-color: #fbbf24; border-radius: 3px; }
+        .removed-box { background-color: #6b7280; border-radius: 3px; }
+        .reused-box { background-color: #10b981; border-radius: 3px; }
+        
+        .table-container {
+            background-color: white;
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        thead {
+            background-color: #1e3a8a;
+            color: white;
+        }
+        
+        th {
+            padding: 8px;
+            text-align: left;
+            font-size: 10px;
+            font-weight: 600;
+            border-right: 1px solid #475569;
+        }
+        
+        th:first-child {
+            border-left: 1px solid #475569;
+        }
+        
+        td {
+            padding: 8px;
+            font-size: 10px;
+            border-bottom: 1px solid #e5e7eb;
+            border-right: 1px solid #d1d5db;
+        }
+        
+        td:first-child {
+            border-left: 1px solid #d1d5db;
+        }
+        
+        tbody tr:nth-child(4n+1) {
+            background-color: #f3f4f6;
+        }
+        
+        tbody tr:hover {
+            background-color: #e5e7eb;
+        }
+        
+        /* Order borders - each order consists of 2 rows (data + comment) */
+        tbody tr:nth-child(4n+1) td {
+            border-top: 2px solid #000000;
+        }
+        
+        tbody tr:nth-child(4n+2) td {
+            border-bottom: 2px solid #000000;
+        }
+        
+        tbody tr td:first-child {
+            border-left: 2px solid #000000;
+        }
+        
+        tbody tr td:last-child {
+            border-right: 2px solid #000000;
+        }
+        
+        .comment-row {
+            background-color: #ffffff !important;
+        }
+        
+        .comment-row td {
+            /* font-style: italic; */
+            color: black;
+        }
+        
+        .lang-badges {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 3px;
+            max-width: 320px;
+        }
+        
+        .lang-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            font-size: 11px;
+            font-weight: 600;
+            color: white;
+            border-radius: 4px;
+            text-align: center;
+            min-width: 56px;
+            height: 28px;
+            line-height: 18px;
+        }
+        
+        .lang-priority { 
+            background-color: #ec4a5f;
+            color: white;
+        }
+        .lang-new { 
+            background-color: #ec4a5f;
+            color: white;
+        }
+        .lang-new-priority { 
+            background-color: #ec4a5f;
+            color: white;
+        }
+        .lang-standard { 
+            background-color: #e5e7eb;
+            color: #374151;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            font-size: 10px;
+            font-weight: 600;
+            border-radius: 3px;
+            border: 1px solid;
+        }
+        
+        .status-new {
+            background-color: #f0fdf4;
+            color: #15803d;
+            border-color: #bbf7d0;
+        }
+        
+        .status-update {
+            background-color: #fefce8;
+            color: #a16207;
+            border-color: #fef08a;
+        }
+        
+        .text-center {
+            text-align: center;
+        }
+        
+        .font-medium {
+            font-weight: 500;
+        }
+        
+        .text-gray-900 {
+            color: #111827;
+        }
+        
+        .text-gray-600 {
+            color: #4b5563;
+        }
+        
+        .total-row {
+            background-color: #dbeafe !important;
+            font-weight: 600;
+        }
+        
+        .grand-total-row {
+            background-color: #1e3a8a !important;
+            color: white;
+            font-weight: 700;
+        }
+        
+        .grand-total-row td {
+            border-color: #1e3a8a;
+        }
+        
+        .stage-group {
+            border-top: 3px solid #1e3a8a;
+        }
+        
+        .col-position {
+            width: 40px;
+            max-width: 40px;
+        }
+        
+        .col-segment-title {
+            max-width: 150px;
+            word-wrap: break-word;
+        }
+        
+        .col-stage {
+            width: 60px;
+            max-width: 60px;
+        }
+        
+        .col-request-type {
+            width: 50px;
+            max-width: 50px;
+        }
+        
+        .col-provider-code {
+            width: 70px;
+            max-width: 70px;
+        }
+        
+        .col-coreper-code {
+            width: 50px;
+            max-width: 50px;
+        }
+        
+        .col-regime {
+            width: 40px;
+            max-width: 40px;
+        }
+        
+        .col-request-date {
+            width: 70px;
+            max-width: 70px;
+        }
+        
+        .col-total-interp {
+            width: 45px;
+            max-width: 45px;
+        }
+        
+        .col-full-half {
+            width: 40px;
+            max-width: 40px;
+        }
+        
+        .col-extra-hours {
+            width: 40px;
+            max-width: 40px;
+        }
+        
+        .col-interp-lang {
+            width: 45px;
+            max-width: 45px;
+        }
+        
+        .col-expiry-date {
+            width: 70px;
+            max-width: 70px;
+        }
+        
+        .col-estimate-costs {
+            width: 60px;
+            max-width: 60px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-section">
+            <div class="header">
+                <h1>HOP ORDER - 8 WEEKS</h1>
+                <div class="header-right">
+                    <div class="date-range" id="dateRange"></div>
+                </div>
+            </div>
+            <div class="generated" id="generated"></div>
+            
+            <div class="legend">
+                <h3>Color Legend - Language Indicators:</h3>
+                <div class="legend-items">
+                    <div class="legend-item">
+                        <span class="legend-box priority-box"></span>
+                        <span>★ Priority Languages</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th class="col-position">Order Number</th>
+                        <th class="col-stage">Request Period</th>
+                        <th class="col-request-type">Order Status</th>
+                        <th class="col-segment-title">Segment Title</th>
+                        <th>PLC</th>
+                        <th>Segment Date</th>
+                        <th>Segment Time</th>
+                        <th class="col-request-date">Request Date</th>
+                        <th class="col-provider-code">Provider Code</th>
+                        <th class="col-coreper-code">Coreper Code</th>
+                        <th class="col-regime">Regime</th>
+                        <th>Passive Languages</th>
+                        <th>Active Languages</th>
+                        <th class="col-full-half">Full/Half Time</th>
+                        <th class="col-extra-hours">Extra Hours</th>
+                        <th class="col-interp-lang">Interp./<br>Lang</th>
+                        <th class="col-total-interp">Total Interp.</th>
+                        <th class="col-expiry-date">Deadline Expiry Date</th>
+                        <th class="col-estimate-costs">Estimate Costs</th>
+                    </tr>
+                </thead>
+                <tbody id="ordersTable"></tbody>
+            </table>
+        </div>
+    </div>
+    
+    <script>
+        const PRIORITY_LANGUAGES = ['FR', 'DE', 'EN', 'IT', 'ES'];
+        const STANDARD_GREY_LANGUAGES = ['BG', 'CS', 'DA', 'EL', 'ET', 'FI', 'FR', 'EN', 'GA', 'HU', 'HR', 'LT', 'LV', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SL', 'SV'];
+        
+        const dateRange = {
+            start: '20.10.2025',
+            end: '26.10.2025'
+        };
+
+        const orders = [
+            {
+                stage: '8 Weeks',
+                requestType: 'New',
+                position: 1,
+                segmentTitle: 'BRIEFING ENVIRONMENT COUNCIL',
+                segmentDateTime: '2025-10-21 09:40 - 10:00',
+                requestDate: '01.08.2025',
+                providerCode: '0400MB50',
+                place: 'LUX',
+                coreperCode: 'J.99',
+                regime: '2/2',
+                passiveLanguages: ['FR', 'EN'],
+                activeLanguages: ['FR', 'EN'],
+                fullHalfDay: 'H',
+                extraHours: 0,
+                interpretersPerLang: 2,
+                totalInterpret: 4,
+                orderStatus: 'New',
+                comments: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
+                expiryDate: '',
+                estimateCosts: '€5.800,00',
+                initialLanguages: ['FR', 'EN']
+            },
+            {
+                stage: '8 Weeks',
+                requestType: 'New',
+                position: 2,
+                segmentTitle: 'TRANSPORT, TELECOMMUNICATIONS AND ENERGY COUNCIL (TRANSPORT) - MINISTERIAL LUNCH',
+                segmentDateTime: '2025-10-21 12:30 - 14:00',
+                requestDate: '01.08.2025',
+                providerCode: '0400M571',
+                place: 'BXL',
+                coreperCode: 'H.99',
+                regime: '17/17',
+                passiveLanguages: ['FR', 'DE', 'EN', 'IT', 'ES', 'PT', 'EL', 'DA', 'CS', 'LT', 'HU', 'MT', 'PL', 'SL', 'BG', 'RO', 'HR'],
+                activeLanguages: ['FR', 'DE', 'EN', 'IT', 'ES', 'PT', 'EL', 'DA', 'CS', 'LT', 'HU', 'MT', 'PL', 'SL', 'BG', 'RO', 'HR'],
+                fullHalfDay: 'H',
+                extraHours: 0,
+                interpretersPerLang: 3,
+                totalInterpret: 51,
+                orderStatus: 'Update',
+                comments: 'Urgent. Original cost €66.300,00 was incorrect, corrected to €73.950,00 based on BXL/H rate (51 * 1250).',
+                expiryDate: '25.10.2025',
+                estimateCosts: '€73.950,00',
+                initialLanguages: ['FR', 'DE', 'EN', 'IT', 'ES', 'NL', 'PT', 'EL', 'DA', 'FI', 'SV', 'CS', 'ET', 'LV', 'LT', 'HU', 'MT', 'PL', 'SK', 'SL', 'BG', 'RO', 'HR']
+            },
+            {
+                stage: '8 Weeks',
+                requestType: 'New',
+                position: 3,
+                segmentTitle: 'JUSTICE AND HOME AFFAIRS COUNCIL',
+                segmentDateTime: '2025-10-21 10:00 - 12:30 14:00 - 18:30',
+                requestDate: '15.09.2025',
+                providerCode: '0400M130',
+                place: 'BXL',
+                coreperCode: 'E.99',
+                regime: '23/23',
+                passiveLanguages: ['FR', 'DE', 'EN', 'IT', 'ES', 'NL', 'PT', 'EL', 'DA', 'FI', 'SV', 'CS', 'ET', 'LV', 'LT', 'HU', 'MT', 'PL', 'SK', 'SL', 'BG', 'RO', 'HR'],
+                activeLanguages: ['FR', 'DE', 'EN', 'IT', 'ES', 'NL', 'PT', 'EL', 'DA', 'FI', 'SV', 'CS', 'ET', 'LV', 'LT', 'HU', 'MT', 'PL', 'SK', 'SL', 'BG', 'RO', 'HR'],
+                fullHalfDay: 'F',
+                extraHours: 0,
+                interpretersPerLang: 3,
+                totalInterpret: 69,
+                orderStatus: 'Update',
+                comments: 'High priority',
+                expiryDate: '',
+                estimateCosts: '€103.500,00',
+                initialLanguages: ['FR', 'DE', 'EN', 'IT', 'ES', 'NL', 'PT', 'EL', 'DA', 'FI', 'SV', 'CS', 'ET', 'LV', 'LT', 'HU', 'MT', 'PL', 'SK', 'SL', 'BG', 'RO', 'HR']
+            },
+            {
+                stage: '8 Weeks',
+                requestType: 'New',
+                position: 4,
+                segmentTitle: 'FOREIGN AFFAIRS COUNCIL',
+                segmentDateTime: '2025-10-21 10:00 - 12:30 14:00 - 18:30',
+                requestDate: '01.10.2025',
+                providerCode: '0400M015',
+                place: 'BXL',
+                coreperCode: 'A.99',
+                regime: '23/23',
+                passiveLanguages: ['FR', 'DE', 'EN', 'IT', 'ES', 'NL', 'PT', 'EL', 'DA', 'FI', 'SV', 'CS', 'ET', 'LV', 'LT', 'HU', 'MT', 'PL', 'SK', 'SL', 'BG', 'RO', 'HR'],
+                activeLanguages: ['FR', 'DE', 'EN', 'IT', 'ES', 'NL', 'PT', 'EL', 'DA', 'FI', 'SV', 'CS', 'ET', 'LV', 'LT', 'HU', 'MT', 'PL', 'SK', 'SL', 'BG', 'RO', 'HR'],
+                fullHalfDay: 'F',
+                extraHours: 0,
+                interpretersPerLang: 3,
+                totalInterpret: 69,
+                orderStatus: 'Update',
+                comments: 'Standard',
+                expiryDate: '',
+                estimateCosts: '€103.500,00',
+                initialLanguages: ['FR', 'DE', 'EN', 'IT', 'ES', 'NL', 'PT', 'EL', 'DA', 'FI', 'SV', 'CS', 'ET', 'LV', 'LT', 'HU', 'MT', 'PL', 'SK', 'SL', 'BG', 'RO', 'HR']
+            },
+            {
+                stage: '8 Weeks',
+                requestType: 'New',
+                position: 5,
+                segmentTitle: 'ECONOMIC AND FINANCIAL AFFAIRS COUNCIL',
+                segmentDateTime: '2025-10-21 10:00 - 12:30 14:00 - 18:30',
+                requestDate: '08.10.2025',
+                providerCode: '0400M421',
+                place: 'BXL',
+                coreperCode: 'D.99',
+                regime: '23/23',
+                passiveLanguages: ['FR', 'DE', 'EN', 'IT', 'ES', 'NL', 'PT', 'EL', 'DA', 'FI', 'SV', 'CS', 'ET', 'LV', 'LT', 'HU', 'MT', 'PL', 'SK', 'SL', 'BG', 'RO', 'HR'],
+                activeLanguages: ['FR', 'DE', 'EN', 'IT', 'ES', 'NL', 'PT', 'EL', 'DA', 'FI', 'SV', 'CS', 'ET', 'LV', 'LT', 'HU', 'MT', 'PL', 'SK', 'SL', 'BG', 'RO', 'HR'],
+                fullHalfDay: 'F',
+                extraHours: 0,
+                interpretersPerLang: 3,
+                totalInterpret: 69,
+                orderStatus: 'Update',
+                comments: 'Check venue',
+                expiryDate: '',
+                estimateCosts: '€103.500,00',
+                initialLanguages: ['FR', 'DE', 'EN', 'IT', 'ES', 'NL', 'PT', 'EL', 'DA', 'FI', 'SV', 'CS', 'ET', 'LV', 'LT', 'HU', 'MT', 'PL', 'SK', 'SL', 'BG', 'RO', 'HR']
+            },
+            {
+                stage: '8 Weeks',
+                requestType: 'New',
+                position: 6,
+                segmentTitle: 'BRIEFING EMPLOYMENT, SOCIAL POLICY, HEALTH, AND CONSUMER AFFAIRS COUNCIL',
+                segmentDateTime: '2025-10-21 14:00 14:45',
+                requestDate: '08.10.2025',
+                providerCode: '0400MB22',
+                place: 'BXL',
+                coreperCode: 'I.99',
+                regime: '2/2',
+                passiveLanguages: ['FR', 'EN'],
+                activeLanguages: ['FR', 'EN'],
+                fullHalfDay: 'H',
+                extraHours: 0,
+                interpretersPerLang: 2,
+                totalInterpret: 4,
+                orderStatus: 'Update',
+                comments: 'Comment',
+                expiryDate: '',
+                estimateCosts: '€5.800,00',
+                initialLanguages: ['FR', 'EN']
+            },
+            {
+                stage: '8 Weeks',
+                requestType: 'New',
+                position: 7,
+                segmentTitle: 'BRIEFING EDUCATION, YOUTH, CULTURE AND SPORT COUNCIL',
+                segmentDateTime: '2025-10-22 14:00 14:45',
+                requestDate: '08.10.2025',
+                providerCode: '0400MB44',
+                place: 'BXL',
+                coreperCode: 'K.99',
+                regime: '2/2',
+                passiveLanguages: ['EN', 'FR'],
+                activeLanguages: ['EN', 'FR'],
+                fullHalfDay: 'H',
+                extraHours: 0,
+                interpretersPerLang: 2,
+                totalInterpret: 4,
+                orderStatus: 'Update',
+                comments: 'Ok',
+                expiryDate: '',
+                estimateCosts: '€5.800,00',
+                initialLanguages: ['FR']
+            },
+            {
+                stage: '8 Weeks',
+                requestType: 'New',
+                position: 8,
+                segmentTitle: 'PRESS CONFERENCE AGRICULTURE AND FISHERIES COUNCIL',
+                segmentDateTime: '2025-10-22 14:00 14:45',
+                requestDate: '13.10.2025',
+                providerCode: '0400MP25',
+                place: 'BXL',
+                coreperCode: 'F.99',
+                regime: '7/7',
+                passiveLanguages: ['FR', 'DE', 'EN', 'IT', 'ES', 'NL', 'DA'],
+                activeLanguages: ['FR', 'DE', 'EN', 'IT', 'ES', 'NL', 'DA'],
+                fullHalfDay: 'H',
+                extraHours: 0,
+                interpretersPerLang: 2,
+                totalInterpret: 14,
+                orderStatus: 'Update',
+                comments: 'Original cost €1.800,00 (for F-day, 21 interp) was incorrect. Values updated as requested, new cost €20.300,00 is correct for BXL/H rate (14 * 1250).',
+                expiryDate: '',
+                estimateCosts: '€20.300,00',
+                initialLanguages: ['FR', 'DE', 'EN', 'IT', 'ES', 'NL', 'DA']
+            }
+        ];
+
+        // Cost calculation rules
+        const costRules = {
+            'BXL': {
+                'H': 1250,
+                'F': 1300
+            },
+            'LUX': {
+                'H': 1750,
+                'F': 1800
+            }
+        };
+
+        function calculateCost(order) {
+            const place = order.place;
+            const dayType = order.fullHalfDay;
+            const interpreters = order.totalInterpret;
+
+            if (costRules[place] && costRules[place][dayType]) {
+                const rate = costRules[place][dayType];
+                return rate * interpreters;
+            }
+            return 0; // Default case if rules don't match
+        }
+
+        function formatCurrency(value) {
+            return `€${value.toLocaleString('en-US', {minimumFractionDigits: 0, maximumFractionDigits: 0})}`;
+        }
+        
+        // Cost recalculation disabled - using hardcoded values from order data
+        /*
+        orders.forEach(order => {
+            // Recalculate cost for Pos 1 (LUX/H * 4)
+            if (order.position === 1) {
+                 const calculatedCost = calculateCost(order);
+                 const formattedCost = formatCurrency(calculatedCost);
+                 order.estimateCosts = formattedCost;
+            }
+            // Recalculate cost for Pos 2
+            else if (order.position === 2) {
+                 // Update total interpreters based on new language count (17 langs * 3 interp/lang = 51)
+                 order.totalInterpret = order.passiveLanguages.length * order.interpretersPerLang;
+                 const calculatedCost = calculateCost(order);
+                 const formattedCost = formatCurrency(calculatedCost);
+                 order.estimateCosts = formattedCost;
+                 // Update comment
+                 order.comments = `Urgent. Language list updated. Cost recalculated for ${order.totalInterpret} interpreters at BXL/H rate.`;
+            }
+             // Recalculate cost for Pos 6 (BXL/H * 4)
+            else if (order.position === 6) {
+                 const calculatedCost = calculateCost(order);
+                 const formattedCost = formatCurrency(calculatedCost);
+                 order.estimateCosts = formattedCost;
+            }
+            // Recalculate cost for Pos 7 (BXL/H * 4)
+            else if (order.position === 7) {
+                order.estimateCosts = formatCurrency(costRules['BXL']['H'] * order.totalInterpret);
+            }
+             // Recalculate cost for Pos 8
+            else if (order.position === 8) {
+                 const calculatedCost = calculateCost(order);
+                 const formattedCost = formatCurrency(calculatedCost);
+                 order.estimateCosts = formattedCost;
+            }
+            // Recalculate all other F day BXL meetings
+            else if (order.place === 'BXL' && order.fullHalfDay === 'F') {
+                 const calculatedCost = calculateCost(order);
+                 const formattedCost = formatCurrency(calculatedCost);
+                 order.estimateCosts = formattedCost;
+            }
+
+        });
+        */
+
+
+        function isLanguageNew(lang, order) {
+            return order.initialLanguages && !order.initialLanguages.includes(lang);
+        }
+
+        function getLanguageClass(lang, order) {
+            // Check for the specific segment title first
+            if (order.segmentTitle === 'PRESS CONFERENCE AGRICULTURE AND FISHERIES COUNCIL') {
+                return 'lang-standard'; // Force grey for this order
+            }
+            // Check if title includes "BRIEFING"
+            if (order.segmentTitle.includes('BRIEFING')) {
+                return 'lang-standard'; // Force grey for all BRIEFING orders
+            }
+
+            const isPriority = PRIORITY_LANGUAGES.includes(lang);
+            const isNew = isLanguageNew(lang, order);
+            
+            if (isPriority && isNew) return 'lang-new-priority';
+            if (isPriority) return 'lang-priority';
+            if (isNew) return 'lang-new';
+            
+            if (STANDARD_GREY_LANGUAGES.includes(lang)) {
+                return 'lang-standard';
+            }
+            
+            return 'lang-standard';
+        }
+
+        function formatDateTime() {
+            const now = new Date();
+            return now.toLocaleString('en-GB', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+        }
+
+        function renderLanguageBadges(languages, order) {
+            return languages.map(lang => {
+                const isPriority = PRIORITY_LANGUAGES.includes(lang);
+                // For the special cases, don't show the star
+                const isSpecialCase = order.segmentTitle === 'PRESS CONFERENCE AGRICULTURE AND FISHERIES COUNCIL' ||
+                                      order.segmentTitle.includes('BRIEFING');
+
+                const displayText = (isPriority && !isSpecialCase) ? `★ ${lang}` : lang;
+                return `<span class="lang-badge ${getLanguageClass(lang, order)}">${displayText}</span>`;
+            }).join('');
+        }
+
+        function formatEuropeanNumber(num, decimals = 2) {
+            const fixed = num.toFixed(decimals);
+            const parts = fixed.split('.');
+            // Add thousand separators (periods)
+            parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+            // Join with comma as decimal separator
+            return parts.join(',');
+        }
+
+        function renderOrders() {
+            const tbody = document.getElementById('ordersTable');
+            
+            // Group orders by stage categories
+            const stageGroups = {
+                '8+ Weeks': [],
+                '8 to 2 Weeks': [],
+                '2 weeks': [],
+                '1 week': []
+            };
+            
+            orders.forEach(order => {
+                if (order.stage === '8 Weeks') { // All current orders are '8 Weeks', map them to '8+ Weeks'
+                    stageGroups['8+ Weeks'].push(order);
+                } else if (order.stage === '8 to 2 Weeks') {
+                    stageGroups['8 to 2 Weeks'].push(order);
+                } else if (order.stage === '2 weeks') {
+                    stageGroups['2 weeks'].push(order);
+                } else {
+                    // All other stages go to '1 week'
+                    stageGroups['1 week'].push(order);
+                }
+            });
+            
+            let html = '';
+            
+            // Render each group
+            Object.keys(stageGroups).forEach((groupName, index) => {
+                const groupOrders = stageGroups[groupName];
+                if (groupOrders.length === 0) return;
+                
+                // Calculate group totals
+                let totalInterpreters = 0;
+                let totalCost = 0;
+                
+                groupOrders.forEach(order => {
+                    totalInterpreters += order.totalInterpret;
+                    // Parse cost (remove € symbol and commas)
+                    const costStr = order.estimateCosts.replace(/[€,\s]/g, '').replace('€', '');
+                    totalCost += parseFloat(costStr) || 0;
+                });
+                
+                // Render orders in this group
+                groupOrders.forEach(order => {
+                    
+                    // --- MODIFICATION START ---
+                    // Extract date and time parts
+                    const fullDateTime = order.segmentDateTime;
+                    const datePart = fullDateTime.split(' ')[0];
+                    const timePart = fullDateTime.substring(fullDateTime.indexOf(' ') + 1);
+                    
+                    // Regex to find all HH:MM - HH:MM patterns
+                    const timeRegex = /\d{2}:\d{2} - \d{2}:\d{2}/g;
+                    const matches = timePart.match(timeRegex);
+                    
+                    let formattedTime;
+                    if (matches) {
+                        // Join multiple ranges with a line break
+                        formattedTime = matches.join('<br>');
+                    } else {
+                        // Handle formats like '14:00 14:45' -> '14:00 - 14:45'
+                        formattedTime = timePart.replace(/(\d{2}:\d{2}) (\d{2}:\d{2})/, '$1 - $2');
+                    }
+                    // --- MODIFICATION END ---
+                    
+                    html += `
+                        <tr class="${index > 0 ? 'stage-group' : ''}">
+                            <td class="text-gray-900 col-position">${order.position}</td>
+                            <td class="text-gray-600 col-stage">${order.stage}</td>
+                            <td class="text-gray-600 col-request-type">${order.requestType}</td>
+                            <td class="text-gray-900 font-medium col-segment-title">${order.segmentTitle}</td>
+                            <td class="text-gray-600">${order.place}</td>
+                            <td class="text-gray-600">${datePart}</td>
+                            <td class="text-gray-600">${formattedTime}</td>
+                            <td class="text-gray-600 col-request-date">${order.requestDate}</td>
+                            <td class="text-gray-600 col-provider-code">${order.providerCode}</td>
+                            <td class="text-gray-600 col-coreper-code">${order.coreperCode}</td>
+                            <td class="text-gray-600 col-regime">${order.regime}</td>
+                            <td>
+                                <div class="lang-badges">
+                                    ${renderLanguageBadges(order.passiveLanguages, order)}
+                                </div>
+                            </td>
+                            <td>
+                                <div class="lang-badges">
+                                    ${renderLanguageBadges(order.activeLanguages, order)}
+                                </div>
+                            </td>
+                            <td class="text-gray-600 text-center col-full-half">${order.fullHalfDay}</td>
+                            <td class="text-gray-600 text-center col-extra-hours">${order.extraHours}</td>
+                            <td class="text-gray-600 text-center col-interp-lang">${order.interpretersPerLang}</td>
+                            <td class="text-gray-600 text-center col-total-interp">${order.totalInterpret}</td>
+                            <td class="text-gray-600 col-expiry-date">${order.expiryDate}</td>
+                            <td class="text-gray-600 col-estimate-costs">${order.estimateCosts}</td>
+                        </tr>
+                        <tr class="comment-row">
+                            <td colspan="19"><strong>Comment:</strong> ${order.comments}</td>
+                        </tr>
+                    `;
+                });
+                
+                // Add Lump Sum and Grand Total for 8+ Weeks
+                if (groupName === '8+ Weeks') {
+                    
+                    const lumpSumLabel = "Lump Sum:";
+                    const lumpSumValue = "€105.537,50"; // 25% of €422,150 total
+                    
+                    const grandTotalLabel = "Grand Total:";
+                    const grandTotalWithLumpSum = totalCost + 105537.50;
+                    const grandTotalValue = `€${formatEuropeanNumber(grandTotalWithLumpSum, 2)}`;
+
+
+                    html += `
+                        <tr class="total-row">
+                            <td colspan="17" style="text-align: right; padding-right: 16px;"></td>
+                            <td style="text-align: left;">${lumpSumLabel}</td>
+                            <td style="text-align: left;">${lumpSumValue}</td>
+                        </tr>
+                        <tr class="grand-total-row">
+                            <td colspan="17" style="text-align: right; padding-right: 16px;"></td>
+                            <td style="text-align: left;">${grandTotalLabel}</td>
+                            <td style="text-align: left;">${grandTotalValue}</td>
+                        </tr>
+                    `;
+                }
+                
+                // Add Grand Total for all other groups
+                if (groupName === '8 to 2 Weeks' || groupName === '2 weeks' || groupName === '1 week') {
+                    
+                    const grandTotalLabel = "Grand Total:";
+                    const grandTotalValue = `€${formatEuropeanNumber(totalCost, 0)}`;
+                    
+                    html += `
+                        <tr class="grand-total-row">
+                            <td colspan="17" style="text-align: right; padding-right: 16px;"></td>
+                            <td style="text-align: left;">${grandTotalLabel}</td>
+                            <td style="text-align: left;">${grandTotalValue}</td>
+                        </tr>
+                    `;
+                }
+            });
+            
+            tbody.innerHTML = html;
+        }
+
+        document.getElementById('dateRange').textContent = `${dateRange.start} - ${dateRange.end}`;
+        document.getElementById('generated').textContent = `Generated: ${formatDateTime()}, Page 1`;
+        renderOrders();
+    </script>
+</body>
+</html>
